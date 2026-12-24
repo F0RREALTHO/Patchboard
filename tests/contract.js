@@ -42,5 +42,8 @@ export async function lifecycle(t, store) {
   assert.equal(edit.data.notes, 'Reviewed')
   assert.equal(edit.data.stage, winner.stage)
   assert.equal((await request('DELETE', { revision: 3 }, id)).status, 204)
+  const lateEdit = await request('PATCH', { revision: 3, notes: 'Old tab' }, id)
+  assert.equal(lateEdit.status, 409)
+  assert.equal(lateEdit.data.stale, true)
   assert.deepEqual((await request()).data.items, [])
 }
